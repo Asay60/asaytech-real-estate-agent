@@ -1,0 +1,380 @@
+{
+  "criteria": {
+    "city": "Bursa",
+    "districts": [
+      "Nilüfer"
+    ],
+    "transaction": "rent",
+    "kinds": [
+      "apartment"
+    ],
+    "max_price_try": 25000,
+    "budget_mode": "rent_plus_maintenance",
+    "min_rooms": 3,
+    "min_area_m2": 80,
+    "required_features": [
+      "elevator"
+    ],
+    "preferred_features": [
+      "balcony"
+    ],
+    "max_age_days": 7
+  },
+  "listings": [
+    {
+      "id": "SYN-06",
+      "fields": {
+        "city": {
+          "value": "İzmir",
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "district": {
+          "value": "Konak",
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "transaction": {
+          "value": "rent",
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "kind": {
+          "value": "apartment",
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "price_try": {
+          "value": 14000,
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "rooms": {
+          "value": 3,
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "area_m2": {
+          "value": 92,
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "available": {
+          "value": true,
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "elevator": {
+          "value": true,
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "balcony": {
+          "value": true,
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        },
+        "maintenance_try": {
+          "value": 800,
+          "source": "synthetic:fictional-record-6",
+          "observed_on": "2026-12-22"
+        }
+      }
+    },
+    {
+      "id": "SYN-04",
+      "fields": {
+        "city": {
+          "value": "Bursa",
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "district": {
+          "value": "Nilüfer",
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "transaction": {
+          "value": "rent",
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "kind": {
+          "value": "apartment",
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "price_try": {
+          "value": 19000,
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "rooms": {
+          "value": 3,
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "area_m2": {
+          "value": 92,
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "available": {
+          "value": true,
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-03"
+        },
+        "elevator": {
+          "value": true,
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "balcony": {
+          "value": true,
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        },
+        "maintenance_try": {
+          "value": 900,
+          "source": "synthetic:fictional-record-4",
+          "observed_on": "2026-12-22"
+        }
+      }
+    },
+    {
+      "id": "SYN-03",
+      "fields": {
+        "city": {
+          "value": "Bursa",
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "district": {
+          "value": "Nilüfer",
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "transaction": {
+          "value": "rent",
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "kind": {
+          "value": "apartment",
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "price_try": {
+          "value": 24000,
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "rooms": {
+          "value": 3,
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "area_m2": {
+          "value": 92,
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "available": {
+          "value": true,
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "elevator": {
+          "value": true,
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "balcony": {
+          "value": true,
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        },
+        "maintenance_try": {
+          "value": 2000,
+          "source": "synthetic:fictional-record-3",
+          "observed_on": "2026-12-22"
+        }
+      }
+    },
+    {
+      "id": "SYN-02",
+      "fields": {
+        "city": {
+          "value": "Bursa",
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "district": {
+          "value": "Nilüfer",
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "transaction": {
+          "value": "rent",
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "kind": {
+          "value": "apartment",
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "price_try": {
+          "value": 17500,
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "rooms": {
+          "value": 3,
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "area_m2": {
+          "value": 92,
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "available": {
+          "value": true,
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "elevator": {
+          "value": true,
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "balcony": {
+          "value": false,
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        },
+        "maintenance_try": {
+          "value": 1500,
+          "source": "synthetic:fictional-record-2",
+          "observed_on": "2026-12-22"
+        }
+      }
+    },
+    {
+      "id": "SYN-05",
+      "fields": {
+        "city": {
+          "value": "Bursa",
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "district": {
+          "value": "Nilüfer",
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "transaction": {
+          "value": "rent",
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "kind": {
+          "value": "apartment",
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "price_try": {
+          "value": 22000,
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "rooms": {
+          "value": 3,
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "area_m2": {
+          "value": 92,
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "available": {
+          "value": true,
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "balcony": {
+          "value": true,
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        },
+        "maintenance_try": {
+          "value": 500,
+          "source": "synthetic:fictional-record-5",
+          "observed_on": "2026-12-22"
+        }
+      }
+    },
+    {
+      "id": "SYN-01",
+      "fields": {
+        "city": {
+          "value": "Bursa",
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "district": {
+          "value": "Nilüfer",
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "transaction": {
+          "value": "rent",
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "kind": {
+          "value": "apartment",
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "price_try": {
+          "value": 21000,
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "rooms": {
+          "value": 3,
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "area_m2": {
+          "value": 92,
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "available": {
+          "value": true,
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "elevator": {
+          "value": true,
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "balcony": {
+          "value": true,
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        },
+        "maintenance_try": {
+          "value": 1500,
+          "source": "synthetic:fictional-record-1",
+          "observed_on": "2026-12-22"
+        }
+      }
+    }
+  ]
+}
