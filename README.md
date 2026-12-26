@@ -1,6 +1,6 @@
 # ASAYTECH Real Estate Shortlist
 
-Evidence-first property matching for Turkish rental and purchase searches. **v0.1 local decision-support workflow** is deterministic: no AI inference, API keys, website scraping, account, paid call, or dependency installation is needed. The companion agent skill allows an authorized Hermes/Codex assistant to guide collection and explain results.
+Evidence-first property matching for Turkish rental and purchase searches. The **v0.2 local decision-support workflow** runs deterministically and offline with the Python standard library. The companion agent skill allows an authorized Hermes/Codex assistant to guide collection and explain results.
 
 [🇹🇷 Türkçe](README.tr.md) | [Synthetic example report](examples/sample-report.md)
 
@@ -8,11 +8,22 @@ Evidence-first property matching for Turkish rental and purchase searches. **v0.
 
 Python 3.11+ (standard library only). From the repository:
 ```bash
-python -X utf8 estate.py examples/synthetic-listings.json --as-of 2026-12-24 --lang tr --out demo-tr
-python -X utf8 estate.py examples/synthetic-listings.json --as-of 2026-12-24 --lang en --out demo-en
+python -X utf8 estate.py --demo --lang tr --out demo-tr
+python -X utf8 estate.py --demo --lang en --out demo-en
 python -X utf8 -m unittest discover -s tests -v
 ```
-Output: shortlist.json and shortlist.md. Use a new output directory each run. Included data is entirely invented, including dates, prices and availability; it is not a real listing or market estimate. Fixed date makes the demo reproducible. For real authorized input omit --as-of to use local today.
+
+Each demo uses the bundled `SYN-*` records and the fixed date `2026-12-24`. The dates, prices and availability are fictional. Expect two records in each status and two verification tasks. `SYN-04` has stale availability and `SYN-05` is missing elevator evidence. Use a new output directory each run. The command refuses an existing path.
+
+## CSV exports
+
+The demo writes `shortlist.json`, `shortlist.md`, `shortlist.csv` and `verification-queue.csv`. When supplying a JSON file, pass `--csv` to add both exports. The regular command defaults to JSON and Markdown. The JSON report keeps its existing schema and `version` value. An input-file run uses the local date unless you supply `--as-of`.
+
+- `shortlist.csv` lists all property IDs in report order with `eligible`, `verify` or `rejected` status, localized check summaries and next steps for `verify` records. Optional preference results are marked. A `verify` record has unresolved required evidence. Any fresh required failure makes the record `rejected`.
+- `verification-queue.csv` has one row per missing or stale required field on a `verify` record. For rent plus maintenance, it names the unresolved component directly. It includes the recorded source, observation date and age when supplied, plus a field-specific next step. Optional preferences stay out of the queue.
+- Price and rental maintenance have separate freshness columns. Amounts appear only for fresh observations, including a recorded zero maintenance fee. Comparable TRY cost requires a fresh, matching transaction. It uses asking price or fresh rent plus fresh maintenance, according to `budget_mode`. A blank amount means no fresh applicable figure is shown.
+- The CSVs omit location values and raw source strings. Source aliases such as `synthetic-4` are shared across the two CSVs in a run. For the original citation, find the listing ID and evidence field in `shortlist.json`. Synthetic rows carry a visible label in either language.
+- Both files use comma-separated UTF-8 with a BOM. Import listing IDs as text to retain leading zeros and other number-like IDs. An apostrophe prefixes formula-like text in the CSV, including IDs that start with a hyphen. Text controls are replaced with spaces.
 
 ## Workflow
 

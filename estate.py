@@ -2,15 +2,19 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import html
 import json
 import re
 import sys
+import unicodedata
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
 VERSION = "0.1.0"
+DEMO_INPUT = Path(__file__).resolve().parent / "examples" / "synthetic-listings.json"
+DEMO_AS_OF = "2026-12-24"
 FEATURES = frozenset({"elevator", "balcony", "parking", "step_free_access", "storage"})
 TEXT = frozenset({"city", "district", "transaction", "kind"})
 NUMERIC = frozenset({"price_try", "maintenance_try", "rooms", "area_m2"})
@@ -279,6 +283,105 @@ def render_markdown(report,lang="tr"):
     return "\n".join(lines)+"\n"
 
 
+CSV_COLUMNS = (
+    "listing_id", "status", "status_label", "data_label", "as_of", "budget_mode",
+    "price_try", "price_freshness", "maintenance_try", "maintenance_freshness",
+    "comparable_price_try", "preferred_matches", "check_summary",
+    "evidence_sources_and_dates", "next_verification_step",
+)
+QUEUE_COLUMNS = (
+    "listing_id", "status", "status_label", "data_label", "as_of", "field", "field_label",
+    "evidence_freshness", "source", "observed_on", "age_days", "next_verification_step",
+)
+CSV_LABELS = {
+    "en": {"synthetic": "SYNTHETIC DATA", "preferred": "Preferred",
+           "unknown": "Obtain missing evidence for {field}",
+           "stale": "Obtain an updated observation for {field}"},
+    "tr": {"synthetic": "KURGUSAL VERİ", "preferred": "Tercih",
+           "unknown": "Eksik kanıtı edin ({field})",
+           "stale": "Güncel gözlem edin ({field})"},
+}
+
+
+def csv_cell(value):
+    if not isinstance(value, str):
+        return value
+    # Keep cells single-line and remove invisible controls before checking formula prefixes.
+    text = "".join(" " if unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} else c
+                   for c in value)
+    if unicodedata.normalize("NFKC", text).lstrip().startswith(("=", "+", "-", "@", "−")):
+        return "'" + text
+    return text
+
+
+def verification_items(row):
+    if row["status"] != "verify":
+        return {}
+    # The combined budget check can repeat the price check. Queue each unresolved field once.
+    return {
+        part["field"]: part
+        for check in row["checks"] if check["required"]
+        for part in check.get("components", (check,)) if part["quality"] in ("unknown", "stale")
+    }
+
+
+def write_csv_reports(report, lang, output):
+    labels = LABELS[lang]
+    wording = CSV_LABELS[lang]
+    criteria = report["criteria"]
+    sources = sorted({e["source"] for row in report["rows"] for e in row["evidence"].values()
+                      if e["source"] is not None})
+    # Use opaque aliases so a user-supplied URL or label cannot expose free text in a spreadsheet.
+    source_ids = {source: f"{source.split(':', 1)[0].lower()}-{index}"
+                  for index, source in enumerate(sources, start=1)}
+    preferred = f" ({wording['preferred']})"
+    with (
+        (output / "shortlist.csv").open("x", encoding="utf-8-sig", newline="") as short_file,
+        (output / "verification-queue.csv").open("x", encoding="utf-8-sig", newline="") as queue_file,
+    ):
+        shortlist_writer = csv.writer(short_file, quoting=csv.QUOTE_ALL)
+        queue_writer = csv.writer(queue_file, quoting=csv.QUOTE_ALL)
+        shortlist_writer.writerow(CSV_COLUMNS)
+        queue_writer.writerow(QUEUE_COLUMNS)
+
+        for row in report["rows"]:
+            ev = row["evidence"]
+            status = row["status"]
+            synthetic = any((e["source"] or "").startswith("synthetic:") for e in ev.values())
+            prefix = (row["id"], status, labels[status], wording["synthetic"] if synthetic else "",
+                      report["as_of"])
+            steps = []
+            for field, item in verification_items(row).items():
+                quality = item["quality"]
+                step = wording[quality].format(field=labels[field])
+                steps.append(step)
+                queue_writer.writerow(map(csv_cell, (*prefix, field, labels[field], quality,
+                    source_ids.get(item["source"]), item["observed_on"], item["age_days"], step)))
+
+            price = ev["price_try"]
+            transaction = ev["transaction"]
+            fresh_transaction = transaction["quality"] == "fresh"
+            is_rent = fresh_transaction and transaction["value"] == "rent"
+            matching_transaction = fresh_transaction and transaction["value"] == criteria["transaction"]
+            maintenance = ev["maintenance_try"] if is_rent else None
+            comparable = row["rank_price_try"] if matching_transaction else None
+            checked_fields = dict.fromkeys(part["field"] for check in row["checks"]
+                                           for part in check.get("components", (check,)))
+            if maintenance is not None:
+                checked_fields.setdefault("maintenance_try")
+            citations = "; ".join(f"{field}: {source_ids[ev[field]['source']]} ({ev[field]['observed_on']})"
+                                  for field in checked_fields if ev[field]["source"] is not None)
+            checks = "; ".join(
+                f"{labels[c['field']]}{'' if c['required'] else preferred}: {labels[c['state']]}"
+                for c in row["checks"]
+            )
+            shortlist_writer.writerow(map(csv_cell, (*prefix, criteria["budget_mode"],
+                price["value"] if price["quality"] == "fresh" else None, price["quality"],
+                maintenance["value"] if maintenance and maintenance["quality"] == "fresh" else None,
+                maintenance["quality"] if maintenance else None, comparable, row["preferred_matches"],
+                checks, citations, "; ".join(steps))))
+
+
 def strict_pairs(pairs):
     result={}
     for key,value in pairs:
@@ -289,19 +392,30 @@ def strict_pairs(pairs):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description="Offline evidence-aware property comparison")
-    parser.add_argument("input",type=Path)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("input", type=Path, nargs="?", help="input JSON file")
+    inputs.add_argument("--demo", action="store_true", help="run the bundled synthetic example with CSV exports")
     parser.add_argument("--as-of",help="YYYY-MM-DD; default local today")
     parser.add_argument("--lang",choices=("tr","en"),default="tr")
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--csv", action="store_true", help="also write shortlist and verification queue CSV files")
     a=parser.parse_args(argv)
+    if a.demo and a.as_of is not None:
+        parser.error(f"--demo uses the fixed as-of date {DEMO_AS_OF}")
+    input_path = DEMO_INPUT if a.demo else a.input
+    as_of = DEMO_AS_OF if a.demo else a.as_of
     try:
-        if a.input.stat().st_size > 4_000_000:
+        if input_path.stat().st_size > 4_000_000:
             fail("Input exceeds 4 MB")
-        raw=json.loads(a.input.read_text(encoding="utf-8-sig"),object_pairs_hook=strict_pairs)
-        r=shortlist(raw,parse_date(a.as_of,"as-of") if a.as_of else date.today())
+        raw=json.loads(input_path.read_text(encoding="utf-8-sig"),object_pairs_hook=strict_pairs)
+        r=shortlist(raw,parse_date(as_of,"as-of") if as_of else date.today())
         a.out.mkdir(parents=True,exist_ok=False)
-        (a.out/"shortlist.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-        (a.out/"shortlist.md").write_text(render_markdown(r,a.lang),encoding="utf-8")
+        with (a.out / "shortlist.json").open("x", encoding="utf-8") as out_json:
+            out_json.write(json.dumps(r,ensure_ascii=False,indent=2)+"\n")
+        with (a.out / "shortlist.md").open("x", encoding="utf-8") as out_md:
+            out_md.write(render_markdown(r,a.lang))
+        if a.csv or a.demo:
+            write_csv_reports(r, a.lang, a.out)
         print(json.dumps(r["counts"],ensure_ascii=False))
         return 0
     except (ValueError, OSError, TypeError) as ex:

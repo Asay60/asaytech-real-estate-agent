@@ -1,15 +1,27 @@
 # ASAYTECH Emlak Kısa Listesi
 
-Türkiye'de kiralık/satılık konut aramalarında kanıta dayalı listeleme. **v0.1 yerel karar destek prototipi**; bağımlılık, API anahtarı, ücretli çağrı, ilan sitesi kazıma veya otomatik yapay zekâ modeli gerektirmez. Hermes/Codex ajan talimatı bulunmaktadır. [İngilizce README](README.md) | [Kurgusal rapor](examples/sample-report.md)
+Türkiye'de kiralık ve satılık konut aramalarında kanıta dayalı listeleme. **v0.2 yerel karar destek aracı**, Python standart kütüphanesiyle çevrimdışı ve deterministik çalışır. Hermes/Codex ajan talimatı bulunmaktadır. [İngilizce README](README.md) | [Kurgusal rapor](examples/sample-report.md)
 
 ## Ücretsiz demo
 
-Python 3.11 ve üzeri.
+Python 3.11 ve üzeri. Komutları depo dizininden çalıştırın.
 ```powershell
-python -X utf8 estate.py examples/synthetic-listings.json --as-of 2026-12-24 --lang tr --out demo-tr
+python -X utf8 estate.py --demo --lang tr --out demo-tr
+python -X utf8 estate.py --demo --lang en --out demo-en
 python -X utf8 -m unittest discover -s tests -v
 ```
-Rapor: shortlist.json ve shortlist.md. Örnek kayıt, bedeller ve müsaitlikler tamamen kurgusaldır; piyasa fiyatı veya gerçek ilan değildir. Sabit tarih tekrarlanabilir demo sağlar.
+
+Demo, depodaki `SYN-*` kayıtlarını ve sabit `2026-12-24` değerlendirme tarihini kullanır. Tarihler, bedeller ve müsaitlikler kurgusaldır. Her durumda iki kayıt ve kuyrukta iki doğrulama adımı bulunur. `SYN-04` kaydının müsaitlik gözlemi güncel değildir. `SYN-05` kaydında asansör kanıtı eksiktir. Her çalıştırmada yeni bir çıktı dizini seçin. Komut mevcut bir yolu kabul etmez.
+
+## CSV çıktıları
+
+Demo `shortlist.json`, `shortlist.md`, `shortlist.csv` ve `verification-queue.csv` dosyalarını üretir. Bir JSON dosyası verildiğinde iki CSV çıktısı için `--csv` seçeneğini ekleyin. Varsayılan çıktılar JSON ve Markdown'dır. JSON raporunun şeması ve `version` değeri korunur. Girdi dosyasıyla çalışırken `--as-of` verilmezse yerel tarih kullanılır.
+
+- `shortlist.csv`, tüm ilan kimliklerini rapordaki sırayla listeler. Durum sütununda `eligible` (uygun), `verify` (doğrulama gerekli) veya `rejected` (uygun değil) yer alır. Koşul özetleri seçilen dilde gösterilir, tercihler ayrı işaretlenir ve `verify` kayıtları için sonraki adım yazılır. Zorunlu bir koşul güncel kanıtla karşılanmıyorsa kayıt `rejected` olur.
+- `verification-queue.csv`, `verify` durumundaki her eksik veya eski zorunlu gözlem için bir satır içerir. Kira ve aidat birlikte değerlendiriliyorsa hangi kalemin doğrulanacağı belirtilir. Varsa kaynak, gözlem tarihi ve gün cinsinden veri yaşı gösterilir. Her satırda ilgili alan için doğrulama adımı yer alır. İsteğe bağlı tercihler kuyruğa girmez.
+- İlan bedeli ile kiralık konutun aidatı için ayrı güncellik sütunları vardır. Tutarlar yalnızca güncel gözleme dayanıyorsa gösterilir. Aidatın sıfır olduğu kaydedildiyse `0` yazılır. Karşılaştırılabilir TL tutarı için işlem türünün güncel ve kriterle uyumlu olması gerekir. `budget_mode` seçimine göre ilan bedeli veya güncel kira ile güncel aidatın toplamı kullanılır. Tutar boşsa gösterilecek güncel ve uygulanabilir bir değer yoktur.
+- CSV dosyaları konum değerlerini ve kaynak metinlerini içermez. `synthetic-4` gibi kaynak kodları bir çalıştırmada iki CSV için ortaktır. Özgün kaynağı bulmak için `shortlist.json` içinde ilan kimliğini ve gözlem alanını kullanın. Kurgusal satırlar seçilen dilde etiketlenir.
+- Dosyalar virgülle ayrılır ve BOM içeren UTF-8 kodlaması kullanır. Baştaki sıfırları ve sayıya benzeyen kimlikleri korumak için ilan kimliği sütununu metin olarak içe aktarın. Tireyle başlayan kimlikler dahil, formül olarak yorumlanabilecek metnin başına kesme işareti eklenir. Denetim karakterleri boşluğa çevrilir.
 
 ## Nasıl çalışır?
 
